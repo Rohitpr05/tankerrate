@@ -2,7 +2,8 @@ name: Keep backend awake
 
 # The Amplify Basic plan pauses a backend nobody has used for 7 days, and only
 # `aws amplifygen3 backend resume` brings it back. One small read every 3 days counts as use,
-# and leaves room for one missed run. Any branch in use keeps the whole app's backend running.
+# and leaves room for one missed run. Either environment in use keeps the whole app's backend
+# running; checking both also shows when one of them stops answering.
 on:
   schedule:
     - cron: '17 3 */3 * *' # 08:47 IST on the 1st, 4th, 7th, ...
@@ -12,17 +13,22 @@ permissions: {}
 
 jobs:
   ping:
+    name: ${{ matrix.environment }}
+    strategy:
+      fail-fast: false # one environment failing must not stop the other's ping
+      matrix:
+        environment: [PRODUCTION, PREVIEW]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Read one row through the Data API
         env:
           # Repository variables, not secrets: both values are already public in the site's JavaScript.
-          BACKEND_URL: ${{ vars.AMPLIFY_BACKEND_URL }}
-          PUBLISHABLE_KEY: ${{ vars.AMPLIFY_BACKEND_PUBLISHABLE_KEY }}
+          BACKEND_URL: ${{ vars[format('{0}_BACKEND_URL', matrix.environment)] }}
+          PUBLISHABLE_KEY: ${{ vars[format('{0}_PUBLISHABLE_KEY', matrix.environment)] }}
         run: |
           if [ -z "$BACKEND_URL" ] || [ -z "$PUBLISHABLE_KEY" ]; then
-            echo "::error::Set the repository variables AMPLIFY_BACKEND_URL and AMPLIFY_BACKEND_PUBLISHABLE_KEY (see README)."
+            echo "::error::Set the repository variables ${{ matrix.environment }}_BACKEND_URL and ${{ matrix.environment }}_PUBLISHABLE_KEY (see README)."
             exit 1
           fi
           # Retries cover a sleeping database, which takes a few seconds to wake.

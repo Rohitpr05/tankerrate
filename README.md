@@ -100,17 +100,19 @@ The sample entries are dated within 28 days of seeding, so they drop out of the 
 
 On the Basic plan, a backend unused for 7 days is paused. The site still opens, but prices and sign-in fail until someone runs `aws amplifygen3 backend resume`; a visit does not wake it. The data is kept.
 
-`.github/workflows/keep-backend-awake.yml` prevents this by reading one row every 3 days. It runs once the file is on the GitHub repository's default branch and these variables are set:
+`.github/workflows/keep-backend-awake.yml` prevents this by reading one row from production and one from preview every 3 days. It runs once the file is on the GitHub repository's default branch and these variables are set:
 
 ```bash
-d=$(aws amplifygen3 deployment get -e preview --output json)
-for k in AMPLIFY_BACKEND_URL AMPLIFY_BACKEND_PUBLISHABLE_KEY; do
-  gh variable set "$k" --body "$(jq -r --arg k "$k" '[.. | .EnvironmentVariables? // empty | .[] | select(.Key == $k) | .Value][0]' <<<"$d")"
+for env in production preview; do
+  d=$(aws amplifygen3 deployment get -e "$env" --output json)
+  value() { jq -r --arg k "$1" '[.. | .EnvironmentVariables? // empty | .[] | select(.Key == $k) | .Value][0]' <<<"$d"; }
+  gh variable set "${env^^}_BACKEND_URL" --body "$(value AMPLIFY_BACKEND_URL)"
+  gh variable set "${env^^}_PUBLISHABLE_KEY" --body "$(value AMPLIFY_BACKEND_PUBLISHABLE_KEY)"
 done
 gh workflow run keep-backend-awake.yml   # try it now
 ```
 
-Set them again if you replace the publishable key. GitHub turns off scheduled workflows in a public repository after 60 days without activity; re-enable it from the Actions tab. The workflow cannot prevent the separate pause that follows when the monthly database allowance runs out.
+Set them again if you replace a publishable key. GitHub turns off scheduled workflows in a public repository after 60 days without activity; re-enable it from the Actions tab. The workflow cannot prevent the separate pause that follows when the monthly database allowance runs out.
 
 ## Estimated monthly cost
 
