@@ -20,3 +20,6 @@ credentials*
 .playwright-mcp/
 
 /amplify.local.json
+
+# Demo video workspace
+/video/
