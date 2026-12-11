@@ -1,0 +1,22 @@
+node_modules/
+dist/
+*.tsbuildinfo
+*.log
+.DS_Store
+.vscode/*
+
+# Secrets, credentials and machine-local state
+.env
+.env.*
+!.env.example
+.secrets/
+amplify.local.json
+.amplify/
+.aws/
+*.pem
+*.key
+credentials*
+.claude/settings.local.json
+.playwright-mcp/
+
+/amplify.local.json

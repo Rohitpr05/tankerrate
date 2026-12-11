@@ -1,0 +1,21 @@
+{
+  "name": "tankerrate",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "npm ci",
+    "build": "npm run build",
+    "output_directory": "dist"
+  },
+  // Client-side routes (/check, /log, ...) are served index.html on a direct visit.
+  "spa_fallback": "/index.html",
+  "backend": {
+    "auth": {
+      "appName": "TankerRate",
+      // Verification makes throwaway accounts harder, so the 5-a-day limit means something.
+      "emailAndPassword": { "enabled": true, "requireEmailVerification": true }
+    }
+  }
+}
