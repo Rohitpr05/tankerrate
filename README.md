@@ -135,3 +135,7 @@ Figures are from the [Amplify pricing page](https://aws.amazon.com/amplify/prici
 - **Email:** the built-in sender is limited to 100 sign-in emails a day per AWS account and region. For more, set your own SMTP server under `backend.auth.platform.customEmail.smtp` in `amplify.jsonc`.
 - **Map tiles:** the public OpenStreetMap tile server is for light use. Switch to a tile provider if traffic grows.
 - **Supplier names** are public free text. Plan how to handle complaints or abuse.
+
+## License
+
+[MIT](LICENSE), © 2026 Rohit P R. Map data © OpenStreetMap contributors.
